@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - لَمّة</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.5">
+    <link rel="icon" type="image/jpeg" href="/media/games/PHOTO-2026-01-28-21-13-18.jpg">
+    <style>
+        /* Sidebar styles are now in style.css */
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <div class="sidebar">
+        <div class="sidebar-header" style="display: flex; align-items: center; gap: 10px;">
+            <img src="/media/games/PHOTO-2026-01-28-21-13-18.jpg" class="nav-logo" style="width: 30px; height: 30px;"
+                alt="Logo">
+            لَمّة
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active" onclick="showTab('overview')">
+                <span class="icon">📊</span> نظرة عامة
+            </a>
+            <a href="#" class="menu-item" onclick="showTab('orders')">
+                <span class="icon">📦</span> الطلبات
+                {% if pending_orders > 0 %}
+                <span class="badge">{{ pending_orders }}</span>
+                {% endif %}
+            </a>
+            <a href="/admin/games/game/" class="menu-item">
+                <span class="icon">🎮</span> إدارة الألعاب
+            </a>
+            <a href="/" class="menu-item">
+                <span class="icon">🏠</span> معاينة الموقع
+            </a>
+            <hr>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="menu-item logout-btn">
+                    <span class="icon">🚪</span> تسجيل الخروج
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard Overview -->
+        <div id="overview-tab" class="tab-pane active">
+            <div class="header">
+                <h1>أهلاً بك، {{ user.username }} 👋</h1>
+                <p>إليك ملخص ما يحدث في لَمّة اليوم.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">إجمالي الألعاب</span>
+                    <span class="stat-value">{{ game_count }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">إجمالي الطلبات</span>
+                    <span class="stat-value">{{ order_count }}</span>
+                </div>
+                <div class="stat-card highlight">
+                    <span class="stat-label">طلبات بانتظار التأكيد</span>
+                    <span class="stat-value">{{ pending_orders }}</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <a href="/admin/games/game/add/" class="action-card">
+                    <span class="action-icon">➕</span>
+                    <span class="action-text">إضافة لعبة جديدة</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Orders Management -->
+        <div id="orders-tab" class="tab-pane">
+            <div class="header">
+                <h1>إدارة الطلبات 📦</h1>
+                <p>إدارة وتتبع طلبات العملاء وتغيير حالات التوصيل.</p>
+            </div>
+
+            <div class="orders-table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>العميل</th>
+                            <th>اللعبة</th>
+                            <th>المدينة</th>
+                            <th>المجموع</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr id="order-row-{{ order.id }}">
+                            <td data-label="رقم الطلب">#{{ order.id }}</td>
+                            <td data-label="العميل">
+                                <strong>{{ order.customer_name }}</strong><br>
+                                <small>{{ order.phone_number }}</small>
+                            </td>
+                            <td data-label="اللعبة">
+                                {% for item in order.items.all %}
+                                <div>{{ item.quantity }}x {{ item.game.name }}</div>
+                                {% endfor %}
+                            </td>
+                            <td data-label="المدينة">{{ order.get_city_display }}</td>
+                            <td data-label="المجموع">{{ order.total_price }} JD</td>
+                            <td data-label="الحالة">
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td data-label="إجراءات">
+                                <select class="status-select" onchange="updateStatus('{{ order.id }}', this)">
+                                    {% for s_code, s_label in status_choices %}
+                                    <option value="{{ s_code }}" {% if order.status == s_code %}selected{% endif %}>
+                                        {{ s_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">لا يوجد طلبات حالياً.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        async function updateStatus(orderId, selectElement) {
+            const newStatus = selectElement.value;
+            const newLabel = selectElement.options[selectElement.selectedIndex].text;
+
+            const response = await fetch(`/order/update-status/${orderId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (response.ok) {
+                // Update badge visually without reload
+                const badge = document.querySelector(`#order-row-${orderId} .status-badge`);
+                if (badge) {
+                    badge.className = `status-badge status-${newStatus}`;
+                    badge.innerText = newLabel;
+                }
+            } else {
+                alert('حدث خطأ أثناء تحديث الحالة');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>

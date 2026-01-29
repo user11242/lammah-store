@@ -1,0 +1,604 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة التسوق - لَمّة</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.5">
+    <link rel="icon" type="image/jpeg" href="/media/games/PHOTO-2026-01-28-21-13-18.jpg">
+    <style>
+        .cart-page {
+            padding-top: 120px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-inline: 20px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 3rem;
+            margin-bottom: 6rem;
+        }
+
+        .cart-header {
+            grid-column: 1 / -1;
+            margin-bottom: 2rem;
+        }
+
+        .cart-header h1 {
+            font-size: 2.5rem;
+            color: var(--dark-bg);
+        }
+
+        .cart-items {
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .item-img {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-yellow);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .item-img img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .item-info {
+            flex-grow: 1;
+        }
+
+        .item-info h3 {
+            margin: 0 0 5px;
+            font-size: 1.1rem;
+        }
+
+        .item-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .item-qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f3f4f6;
+            padding: 5px 15px;
+            border-radius: 50px;
+        }
+
+        .qty-ctrl-btn {
+            border: none;
+            background: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark-bg);
+        }
+
+        .item-price-total {
+            font-weight: 700;
+            min-width: 80px;
+            text-align: left;
+        }
+
+        .checkout-box {
+            background: #2b2b2b;
+            /* Softer charcoal as requested */
+            color: white;
+            border-radius: 40px;
+            padding: 3rem;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .checkout-box h2 {
+            margin-top: 0;
+            margin-bottom: 2rem;
+            color: var(--primary-yellow);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .summary-row.discount {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .summary-total {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary-yellow);
+        }
+
+        .checkout-form {
+            margin-top: 35px;
+        }
+
+        .checkout-form input,
+        .checkout-form select,
+        .checkout-form textarea {
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            background: #ffffff;
+            /* pure white for readability */
+            color: var(--dark-bg);
+            /* dark text for readability */
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+
+        .checkout-form input::placeholder,
+        .checkout-form textarea::placeholder {
+            color: #999;
+        }
+
+        .checkout-form input:focus,
+        .checkout-form select:focus,
+        .checkout-form textarea:focus {
+            outline: none;
+            border-color: var(--primary-yellow);
+            box-shadow: 0 0 15px rgba(248, 229, 97, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            border: none;
+            border-radius: 100px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        @media (max-width: 992px) {
+            .cart-page {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-box {
+                position: static;
+            }
+        }
+
+        /* Success Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-success-modal {
+            background: linear-gradient(145deg, #2b2b2b, #1a1a1a);
+            border-radius: 40px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(248, 229, 97, 0.3);
+            position: relative;
+            z-index: 100000;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .modal-overlay.show .cart-success-modal {
+            transform: scale(1);
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            background: var(--primary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .cart-success-modal h2 {
+            color: var(--primary-yellow);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        .cart-success-modal p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .modal-btn {
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 100px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(248, 229, 97, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <img src="/media/games/PHOTO-2026-01-28-21-13-18.jpg" class="nav-logo" alt="Logo">
+            لَمّة
+        </a>
+
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">الرئيسية</a>
+            <a href="/cart" class="nav-link cart-link"
+                style="background: var(--primary-yellow); color: var(--dark-bg); padding: 8px 20px; border-radius: 50px; font-weight: 700;">
+                🛒 السلة
+                <span class="cart-badge">{{ cart_total_qty }}</span>
+            </a>
+            <a href="{% url 'login' %}" class="nav-link login-btn-nav">لوحة المسؤول</a>
+        </div>
+    </nav>
+
+    <main class="cart-page">
+        <div class="cart-header">
+            <h1>سلة التسوق 🛒</h1>
+        </div>
+
+        <div class="cart-items">
+            {% for item in cart_items %}
+            <div class="cart-item" id="item-{{ item.game.id }}">
+                <div class="item-img">
+                    {% if item.game.image %}
+                    <img src="{{ item.game.image.url }}" alt="{{ item.game.name }}">
+                    {% endif %}
+                </div>
+                <div class="item-info">
+                    <h3>{{ item.game.name }}</h3>
+                    <p>7.00 JD / للعبة</p>
+                </div>
+                <div class="item-qty-controls">
+                    <button class="qty-ctrl-btn" onclick="updateQty('{{ item.game.id }}', -1)">-</button>
+                    <span id="qty-val-{{ item.game.id }}">{{ item.quantity }}</span>
+                    <button class="qty-ctrl-btn" onclick="updateQty('{{ item.game.id }}', 1)">+</button>
+                </div>
+                <div class="item-price-total">{{ item.total }} JD</div>
+                <a href="{% url 'remove_from_cart' item.game.id %}"
+                    style="text-decoration: none; font-size: 1.2rem;">🗑️</a>
+            </div>
+            {% empty %}
+            <div class="empty-cart" style="text-align: center; padding: 3rem;">
+                <p style="font-size: 1.2rem; color: #666;">سلة التسوق فارغة حالياً</p>
+                <a href="/" class="add-to-cart-btn"
+                    style="display: inline-block; text-decoration: none; padding: 1rem 2rem; margin-top: 1rem;">تصفح
+                    الألعاب</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="checkout-box">
+            <h2>إتمام الطلب</h2>
+            <div id="summary">
+                <div class="summary-row">
+                    <span>مجموع الألعاب:</span>
+                    <span>{{ subtotal }} JD</span>
+                </div>
+                <div class="summary-row">
+                    <span>التوصيل:</span>
+                    <span id="delivery-cost">2.00 JD</span>
+                </div>
+                <div class="summary-row discount" id="amman-discount" style="display: none;">
+                    <span>خصم توصيل (عمان):</span>
+                    <span>-2.00 JD</span>
+                </div>
+                <div class="summary-total">
+                    <span>المجموع النهائي:</span>
+                    <span id="final-total">{{ subtotal|add:2 }} JD</span>
+                </div>
+            </div>
+
+            <form id="orderForm" class="checkout-form">
+                {% csrf_token %}
+                <input type="text" id="custName" placeholder="الاسم الكامل" required>
+                <input type="tel" id="custPhone" placeholder="رقم الهاتف" required>
+                <select id="city" name="city" required onchange="calculateDelivery()">
+                    <option value="" disabled selected>اختر المدينة</option>
+                    <option value="amman">عمان (توصيل مجاني)</option>
+                    <option value="zarqa">الزرقاء (2 JD)</option>
+                    <option value="irbid">إربد (2 JD)</option>
+                    <option value="balqa">البلقاء (2 JD)</option>
+                    <option value="madaba">مأدبا (2 JD)</option>
+                    <option value="mafraq">المفرق (2 JD)</option>
+                    <option value="jerash">جرش (2 JD)</option>
+                    <option value="ajloun">عجلون (2 JD)</option>
+                    <option value="karak">الكرك (2 JD)</option>
+                    <option value="tafileh">الطفيلة (2 JD)</option>
+                    <option value="maan">معان (2 JD)</option>
+                    <option value="aqaba">العقبة (2 JD)</option>
+                </select>
+                <textarea id="custAddress" placeholder="العنوان بالتفصيل" required rows="3"></textarea>
+                <button type="submit" class="confirm-btn">تأكيد الطلب وحفظ البيانات</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="cart-success-modal">
+            <div class="success-icon">✓</div>
+            <h2>تم تقديم الطلب بنجاح!</h2>
+            <p>شكراً لك! سيتم التواصل معك قريباً لتأكيد الطلب والتوصيل.</p>
+            <button class="modal-btn" onclick="closeModal()">حسناً</button>
+        </div>
+    </div>
+
+    <!-- Modern Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <img src="/media/games/PHOTO-2026-01-28-21-13-18.jpg" class="nav-logo" alt="Logo"
+                        style="width: 45px; height: 45px;">
+                    لَمّة
+                </div>
+                <p class="footer-desc">
+                    نبتكر الألعاب لنصنع اللحظات الجميلة.. أول وجهة عربية للألعاب الورقية المتميزة.
+                </p>
+            </div>
+
+            <div class="footer-nav">
+                <h3 class="footer-title">روابط هامة</h3>
+                <ul class="footer-links">
+                    <li><a href="/">الرئيسية</a></li>
+                    <li><a href="#games">الألعاب</a></li>
+                    <li><a href="/cart">سلة المشتريات</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="mailto:info@lamma.com">📧 info@lamma.com</a></li>
+                    <li><a href="https://www.instagram.com/lammah__jo?igsh=OWI4M2VlaTJwdGho" target="_blank">📸
+                            Instagram</a></li>
+
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 لَمّة - جميع الحقوق محفوظة</p>
+            <p>صنع بكل ❤️ في الأردن</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const navLinks = document.querySelector('.nav-links');
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        }
+
+        // Scroll Reveal Script
+        const observerOptions = {
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const cartSubtotal = parseFloat("{{ subtotal }}") || 0;
+
+        function calculateDelivery() {
+            const citySelect = document.getElementById('city');
+            if (!citySelect) return;
+
+            const city = citySelect.value;
+            const discountRow = document.getElementById('amman-discount');
+            const totalSpan = document.getElementById('final-total');
+            const deliveryCostSpan = document.getElementById('delivery-cost');
+
+            if (city === 'amman') {
+                if (discountRow) discountRow.style.display = 'flex';
+                if (deliveryCostSpan) deliveryCostSpan.innerText = '0.00 JD';
+                if (totalSpan) totalSpan.innerText = cartSubtotal.toFixed(2) + ' JD';
+            } else {
+                if (discountRow) discountRow.style.display = 'none';
+                if (deliveryCostSpan) deliveryCostSpan.innerText = '2.00 JD';
+                const total = cartSubtotal + (city ? 2 : 0);
+                if (totalSpan) totalSpan.innerText = total.toFixed(2) + ' JD';
+            }
+        }
+
+        // Initialize display
+        window.onload = calculateDelivery;
+
+        async function updateQty(gameId, delta) {
+            const qtySpan = document.getElementById('qty-val-' + gameId);
+            let newQty = parseInt(qtySpan.innerText) + delta;
+
+            if (newQty < 1) return;
+
+            const response = await fetch('{% url "update_cart" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    game_id: gameId,
+                    quantity: newQty
+                })
+            });
+
+            if (response.ok) {
+                location.reload();
+            }
+        }
+
+        document.getElementById('orderForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const city = document.getElementById('city').value;
+
+            if (!city) {
+                alert('يرجى اختيار المدينة');
+                return;
+            }
+
+            btn.innerText = 'جاري المعالجة...';
+            btn.disabled = true;
+
+            const data = {
+                name: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                city: city,
+                address: document.getElementById('custAddress').value
+            };
+
+            try {
+                const response = await fetch('{% url "create_order" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Show success modal
+                    showModal();
+                } else {
+                    alert('حدث خطأ: ' + (result.message || 'يرجى المحاولة مرة أخرى.'));
+                    btn.innerText = 'تأكيد الطلب وحفظ البيانات';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                alert('حدث خطأ في الاتصال بالخادم.');
+                btn.innerText = 'تأكيد الطلب وحفظ البيانات';
+                btn.disabled = false;
+            }
+        };
+
+        function showModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.remove('show');
+            // Redirect to home page after closing
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 300);
+        }
+    </script>
+</body>
+
+</html>

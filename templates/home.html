@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لَمّة - رجعت اللّمة</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.5">
+    <link rel="icon" type="image/jpeg" href="/media/games/PHOTO-2026-01-28-21-13-18.jpg">
+    <style>
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body class="home-body">
+
+    <!-- Premium Navigation Bar -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <img src="/media/games/PHOTO-2026-01-28-21-13-18.jpg" class="nav-logo" alt="Logo">
+            لَمّة
+        </a>
+
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">الرئيسية</a>
+            <a href="/cart" class="nav-link cart-link"
+                style="background: var(--primary-yellow); color: var(--dark-bg); padding: 8px 20px; border-radius: 50px; font-weight: 700;">
+                🛒 السلة
+                <span class="cart-badge">{{ cart_total_qty }}</span>
+            </a>
+            <a href="{% url 'login' %}" class="nav-link login-btn-nav">لوحة المسؤول</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <header class="hero-section">
+            <h1>أجمل الأوقات تبدأ مع <span class="highlight">لَمّة</span></h1>
+            <p>اكتشف مجموعة مختارة من الألعاب الورقية المميزة التي تجمع العائلة والأصدقاء في أجواء من الحماس والمتعة.
+            </p>
+            <a href="#games" class="hero-cta">تصفح الألعاب الآن</a>
+        </header>
+
+        <!-- Animated Background Decor -->
+        <div class="deco-dot dot-y1"></div>
+        <div class="deco-dot dot-y2"></div>
+        <div class="deco-dot dot-y3"></div>
+        <div class="deco-dot dot-b1"></div>
+
+        <!-- About Us Section -->
+        <section class="about-section reveal">
+            <div class="about-card">
+                <span class="about-label">مَن نَحن؟</span>
+                <h2 class="about-title">أول شركة في الوطن العربي متخصصة في ابتكار الألعاب الورقية المميزة</h2>
+                <p class="about-text">
+                    نسعى في <span style="font-weight:700; color:var(--dark-bg)">لَمّة</span> إلى إعادة إحياء روح
+                    التجمعات العائلية ولقاءات الأصدقاء من خلال ألعاب ورقية مبتكرة تحمل طابعاً عربياً وأفكاراً إبداعية
+                    تجمع بين الحماس، الضحك، والمتعة الخالصة.
+                </p>
+            </div>
+        </section>
+
+        <section id="games" class="games-zigzag">
+            {% for game in games %}
+            <!-- Zigzag pattern: Alternate starting from LEFT edge -->
+            <!-- First game: row-left-edge (Blob on left, curve on right) -->
+            <!-- Second game: row-right-edge (Blob on right, curve on left) -->
+            <article class="game-row reveal {% cycle 'row-left-edge' 'row-right-edge' %}">
+
+                <!-- The Side Blob -->
+                <div class="game-blob">
+                    {% if game.image %}
+                    <img src="{{ game.image.url }}" alt="{{ game.name }}" class="game-img">
+                    {% else %}
+                    <div class="placeholder-content">{{ game.name|first }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Decorative dots on opposite side -->
+                <div class="opposite-dots">
+                    <div class="black-dot dot-1"></div>
+                    <div class="black-dot dot-2"></div>
+                    <div class="black-dot dot-3"></div>
+                </div>
+
+
+                <!-- Content Side -->
+                <div class="game-info">
+                    <h2 class="game-title">{{ game.name }}</h2>
+                    <p class="game-desc">{{ game.short_description }}</p>
+
+                    <div class="game-meta">
+                        <div class="meta-item">👶 +{{ game.age_min }}</div>
+                        <div class="meta-item">⏳ {{ game.playtime_min }}-{{ game.playtime_max }} دقيقة</div>
+                    </div>
+
+                    <a href="{% url 'game_detail' game.slug %}" class="view-btn">استعرض التفاصيل</a>
+                </div>
+            </article>
+            {% empty %}
+            <p class="no-games">لا توجد ألعاب حالياً.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+    <!-- Modern Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <img src="/media/games/PHOTO-2026-01-28-21-13-18.jpg" class="nav-logo" alt="Logo"
+                        style="width: 45px; height: 45px;">
+                    لَمّة
+                </div>
+                <p class="footer-desc">
+                    نبتكر الألعاب لنصنع اللحظات الجميلة.. أول وجهة عربية للألعاب الورقية المتميزة.
+                </p>
+            </div>
+
+            <div class="footer-nav">
+                <h3 class="footer-title">روابط هامة</h3>
+                <ul class="footer-links">
+                    <li><a href="/">الرئيسية</a></li>
+                    <li><a href="#games">الألعاب</a></li>
+                    <li><a href="/cart">سلة المشتريات</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="mailto:info@lamma.com">📧 info@lamma.com</a></li>
+                    <li><a href="https://www.instagram.com/lammah__jo?igsh=OWI4M2VlaTJwdGho" target="_blank">📸
+                            Instagram</a></li>
+
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 لَمّة - جميع الحقوق محفوظة</p>
+            <p>صنع بكل ❤️ في الأردن</p>
+        </div>
+    </footer>
+    <script>
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const navLinks = document.querySelector('.nav-links');
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+
+    <!-- Scroll Reveal Script -->
+    <script>
+        const observerOptions = {
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+# +++++++++++ DJANGO +++++++++++
+# This file contains the WSGI configuration required to serve up your
+# web application at http://<your-username>.pythonanywhere.com/
+# It works by setting the variable 'application' to a gunicorn-compatible
+# WSGI host object.
+
+import os
+import sys
+
+# add your project directory to the sys.path
+path = '/home/yourusername/lamma'  # <--- Update 'yourusername' to yours
+if path not in sys.path:
+    sys.path.append(path)
+
+# set environment variable to tell django where your settings.py is
+os.environ['DJANGO_SETTINGS_MODULE'] = 'lamma.settings'
+
+# serve the django app
+from django.core.wsgi import get_wsgi_application
+application = get_wsgi_application()
